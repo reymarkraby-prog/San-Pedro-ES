@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>SPES QR Attendance</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+text-align:center;
+padding:20px;
+}
+
+#reader{
+width:350px;
+margin:auto;
+}
+
+#result{
+margin-top:20px;
+font-size:22px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>SPES QR Attendance</h2>
+
+<div id="reader"></div>
+
+<div id="result"></div>
+
+<script>
+
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxCSH-Nnawke98PdrnFPpjSKkaBLLLrp-kwaqeKpfcEuyohla07JvgF_o9l3HlzWQiY/exec";
+
+function onScanSuccess(decodedText){
+
+document.getElementById("result").innerHTML =
+"Processing...";
+
+fetch(WEBAPP_URL,{
+method:"POST",
+body:JSON.stringify({
+lrn:decodedText
+})
+})
+.then(response=>response.json())
+.then(data=>{
+
+if(data.success){
+
+document.getElementById("result").innerHTML =
+"✅ Attendance Recorded";
+
+}else{
+
+document.getElementById("result").innerHTML =
+"⚠️ " + data.message;
+
+}
+
+})
+.catch(error=>{
+
+document.getElementById("result").innerHTML =
+"❌ Error";
+
+});
+
+}
+
+let scanner = new Html5QrcodeScanner(
+"reader",
+{
+fps:10,
+qrbox:250
+}
+);
+
+scanner.render(onScanSuccess);
+
+</script>
+
+</body>
+</html>
